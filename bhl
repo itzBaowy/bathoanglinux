@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+unit=bathoang.service
+case "${1:-status}" in
+    status)
+        systemctl --no-pager status "$unit" || exit $?
+        systemctl show "$unit" -p MemoryCurrent -p MemoryPeak -p CPUQuotaPerSecUSec
+        ;;
+    start|stop|restart) systemctl "$1" "$unit" ;;
+    log) journalctl -u "$unit" -n 40 --no-pager ;;
+    eco|normal)
+        quota=110%
+        if [[ "$1" == eco ]]; then quota=50%; fi
+        systemctl set-property --runtime "$unit" CPUQuota="$quota"
+        echo "CPUQuota=$quota"
+        ;;
+    passwd)
+        install -d -m 700 /etc/bathoang
+        tmp=$(mktemp /etc/bathoang/vnc.XXXXXXXX)
+        trap 'rm -f "$tmp"' EXIT
+        tigervncpasswd "$tmp"
+        test -s "$tmp"
+        mv -f "$tmp" /etc/bathoang/vnc
+        systemctl try-restart "$unit"
+        ;;
+    *) echo "sudo bhl {status|start|stop|restart|eco|normal|passwd|log}" >&2; exit 2 ;;
+esac

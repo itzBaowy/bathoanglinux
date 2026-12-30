@@ -1,0 +1,27 @@
+[Unit]
+Description=Bat Hoang Luc - one game window
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=180
+StartLimitBurst=5
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=bathoang
+StateDirectoryMode=0700
+Environment=HOME=/var/lib/bathoang
+LoadCredential=vnc:/etc/bathoang/vnc
+ExecStart=/usr/local/lib/bathoang/run.sh
+PrivateTmp=yes
+UMask=0077
+KillMode=mixed
+TimeoutStopSec=20
+Restart=always
+RestartSec=8
+CPUQuota=110%
+MemoryAccounting=yes
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
