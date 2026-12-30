@@ -16,7 +16,10 @@ fi
 
 ip=${1:-}
 if [[ -z "$ip" ]]; then read -rp 'IPv4 công khai của VPS (không ghi cổng): ' ip; fi
-echo "Cần TCP 80 để xác minh và gia hạn IP, TCP 8443 để xem game."
+dropin=/etc/systemd/system/bhl-web.service.d/https-standard.conf
+port=8443
+if [[ -f "$dropin" || "${2:-}" == 443 ]]; then port=443; fi
+echo "Cần TCP 80 để xác minh và gia hạn IP, TCP $port để xem game."
 echo "Tên chứng chỉ IP sẽ được công khai. Xem điều khoản Let's Encrypt tại https://letsencrypt.org/repository/"
 read -rp "Đồng ý điều khoản và tạo HTTPS cho $ip? [y/N] " answer
 [[ "$answer" == y || "$answer" == Y ]] || exit 1
@@ -38,8 +41,8 @@ with socket.socket() as s:
     except OSError:
         sys.exit("Cổng 80 đang bận. Không thay đổi dịch vụ khác trên VPS.")
 PY
-if ! systemctl is-active --quiet bhl-web.service; then
-    python3 -c 'import socket; socket.socket().bind(("",8443))' || { echo 'Cổng 8443 đang bận.' >&2; exit 1; }
+if ! systemctl is-active --quiet bhl-web.service || [[ "$port" == 443 && ! -f "$dropin" ]]; then
+    python3 -c 'import socket, sys; socket.socket().bind(("",int(sys.argv[1])))' "$port" || { echo "Cổng $port đang bận." >&2; exit 1; }
 fi
 base=/opt/bhl-web
 install -d -m 755 "$base" "$base/novnc"
@@ -61,10 +64,11 @@ if [[ ! -s /etc/bathoang/web-key ]]; then
 fi
 install -m 755 bhl /usr/local/bin/bhl
 install -m 644 web/bhl-web.service web/bhl-renew.service web/bhl-renew.timer /etc/systemd/system/
+if [[ "$port" == 443 ]]; then install -D -m 644 web/https-standard.conf "$dropin"; fi
 systemctl daemon-reload
 systemctl enable --now bhl-renew.timer
 systemctl enable bhl-web.service
 systemctl restart bhl-web.service
 curl --noproxy '*' -fsS --retry 5 --retry-connrefused --retry-delay 1 \
-    --connect-to "$ip:8443:127.0.0.1:8443" "https://$ip:8443/" >/dev/null
+    --connect-to "$ip:$port:127.0.0.1:$port" "https://$ip:$port/" >/dev/null
 /usr/local/bin/bhl web

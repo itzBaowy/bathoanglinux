@@ -44,6 +44,10 @@ Nếu UFW đang hoạt động, hai lệnh mở cổng là `sudo ufw allow 80/tc
 
 Bản web dùng [noVNC 1.7.0](https://github.com/novnc/noVNC/releases/tag/v1.7.0) có kiểm tra SHA256. Python và các thư viện trong `web/requirements.txt` chạy bằng môi trường riêng tại `/opt/bhl-web/venv`. Đã thử với HTTPS dùng chứng chỉ thử cục bộ, TigerVNC và cửa sổ xterm trên Ubuntu 24.04. Chrome máy tính và chế độ mô phỏng cảm ứng 390×844 cùng kết nối và gửi phím thành công. Đã thử sai mật khẩu, chặn truy cập chưa đăng nhập, kiểm tra Origin và đăng xuất. Chưa kiểm thử điện thoại vật lý, cấp chứng chỉ IP công khai hoặc gia hạn thực tế trên VPS.
 
+### Dùng HTTPS trên cổng 443 thay cho 8443
+
+Nếu máy đã cho phép TCP 443 và không có dịch vụ đang nghe trên cổng này, dùng `sudo bash install-web.sh IP_VPS 443` với địa chỉ IPv4 thực. Vẫn cần TCP 80 cho xác minh. Mở `https://IP_VPS` trên PC hoặc điện thoại. Chỉ dịch vụ web nhận thêm quyền gắn cổng thấp. Các lần chạy lại giữ lựa chọn 443. Muốn quay về 8443, xóa riêng `/etc/systemd/system/bhl-web.service.d/https-standard.conf`, chạy `sudo systemctl daemon-reload` rồi `sudo systemctl restart bhl-web`.
+
 ## Mở từ Windows bằng TigerVNC Viewer (tùy chọn)
 
 1. Cài [TigerVNC Viewer](https://tigervnc.org/). Mở PowerShell và thay `ubuntu@IP_VPS` bằng tài khoản SSH của bạn. Nếu dùng cổng SSH khác, thêm `-p 2222` trước tên tài khoản và thay 2222 bằng cổng thực tế.

@@ -39,7 +39,9 @@ case "${1:-status}" in
                 systemctl try-restart bhl-web.service
                 ;;
         esac
-        echo "Mở trên PC hoặc điện thoại: https://$(cat /etc/bathoang/web-ip):8443"
+        suffix=:8443
+        if [[ -f /etc/systemd/system/bhl-web.service.d/https-standard.conf ]]; then suffix=''; fi
+        echo "Mở trên PC hoặc điện thoại: https://$(cat /etc/bathoang/web-ip)$suffix"
         echo "Mật khẩu web: $(cat /etc/bathoang/web-key)"
         echo 'Sau đó nhập mật khẩu VNC đã đặt khi cài game. Không chia sẻ hai mật khẩu này.'
         systemctl is-active bhl-web.service

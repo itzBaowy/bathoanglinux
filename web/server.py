@@ -13,6 +13,9 @@ from aiohttp import web, WSMsgType
 BASE = Path(__file__).resolve().parent
 CREDS = Path(os.environ["CREDENTIALS_DIRECTORY"])
 HOST = IPv4Address((CREDS / "web-ip").read_text().strip())
+PORT = int(os.environ.get("BHL_WEB_PORT", "8443"))
+if PORT not in (443, 8443):
+    raise RuntimeError("Unsupported HTTPS port")
 PASSWORD = (CREDS / "web-key").read_bytes().strip()
 if len(PASSWORD) < 24:
     raise RuntimeError("Invalid web key")
@@ -26,7 +29,7 @@ headers = {
     "Cache-Control": "no-store",
     "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; "
     "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-    f"connect-src 'self' wss://{HOST}:8443; "
+    f"connect-src 'self' wss://{HOST}:{PORT}; "
     "frame-ancestors 'self'; base-uri 'none'; form-action 'self'",
 }
 
@@ -149,5 +152,5 @@ if __name__ == "__main__":
                     web.get("/websockify", tunnel)])
     for name in ("app", "core", "vendor"):
         app.router.add_static("/" + name, BASE / "novnc" / name)
-    web.run_app(app, host="0.0.0.0", port=8443, ssl_context=tls,
+    web.run_app(app, host="0.0.0.0", port=PORT, ssl_context=tls,
                 access_log=None, shutdown_timeout=3, print=None)
