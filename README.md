@@ -14,7 +14,37 @@ sudo bash install.sh
 
 Đặt mật khẩu VNC riêng, dùng 8 ký tự ngẫu nhiên, chọn **n** khi được hỏi mật khẩu chỉ xem. Trình cài tải Chrome Stable qua nguồn APT của Google nếu máy chưa có Chrome, cài TigerVNC và bật dịch vụ `bathoang.service`. Dịch vụ chạy dưới tài khoản tạm do systemd cấp. Hồ sơ được giữ trong `/var/lib/bathoang`, mật khẩu VNC nằm ở `/etc/bathoang/vnc`. Chỉ người quản trị VPS nên có quyền truy cập các tệp này.
 
-## Mở từ Windows
+## Mở bằng trình duyệt trên PC và điện thoại
+
+Nếu đã cài game, **không chạy lại install.sh**. Bản bổ sung này giữ Chrome và TigerVNC Server trên VPS. PC và điện thoại dùng trình duyệt, không cần cài Viewer. Có thể mở đồng thời hai thiết bị để xem và điều khiển cùng một nhân vật.
+
+1. Dùng IPv4 công khai cố định của VPS, không cần tên miền. Cho phép TCP **80** để Let's Encrypt xác minh IP, **8443** để truy cập HTTPS trong firewall của nhà cung cấp và firewall Ubuntu nếu đang bật. Giữ 5908 đóng với Internet. Cổng 80 phải rảnh cả lúc cài và lúc gia hạn. Bộ cài không thay đổi firewall hoặc dừng web server khác.
+2. Trong thư mục repo trên VPS chạy
+
+   ```bash
+   git pull --ff-only
+   sudo bash install-web.sh
+   ```
+
+   Nhập IPv4 của VPS và đọc lời nhắc về điều khoản Let's Encrypt. Trình cài dùng Certbot để lấy [chứng chỉ IP ngắn hạn](https://letsencrypt.org/2026/03/11/shorter-certs-certbot) và bật hẹn giờ gia hạn hai lần mỗi ngày. IP trong chứng chỉ là thông tin công khai. Cập nhật chứng chỉ có thể yêu cầu đăng nhập lại trang web.
+3. Mở địa chỉ **`https://IP_VPS:8443`** được in ra trên PC hoặc điện thoại. Nếu trình duyệt báo lỗi chứng chỉ, kiểm tra IP và nhật ký gia hạn trước khi đăng nhập. Nhập mật khẩu web ngẫu nhiên do bộ cài in ra, sau đó nhập mật khẩu VNC đã đặt khi cài game. Hai mật khẩu này khác với mật khẩu tài khoản game.
+4. Xoay ngang điện thoại để có màn hình rộng hơn. Chạm để bấm, mở thanh bên trái của noVNC và chọn biểu tượng bàn phím để gõ. Trong phần cài đặt noVNC, chọn **View only** nếu chỉ muốn xem. Khi mất mạng, bấm **Nối lại**.
+5. **Đăng xuất web** kết thúc phiên trình duyệt hiện tại. Đóng tab vẫn giữ game và cookie đăng nhập web trong tối đa 12 giờ. Đăng xuất trên thiết bị dùng chung. Hai thiết bị cùng điều khiển một con trỏ.
+
+| Lệnh trên VPS | Tác dụng |
+|---|---|
+| `sudo bhl web` | In địa chỉ, mật khẩu web và trạng thái. Không chia sẻ đầu ra. |
+| `sudo bhl web-reset` | Đổi mật khẩu web, ngắt các phiên web đang mở |
+| `sudo bhl web-off` | Tắt truy cập web, vẫn giữ game và lịch gia hạn |
+| `sudo bhl web-on` | Bật lại web |
+| `sudo journalctl -u bhl-web -u bhl-renew -n 40 --no-pager` | Xem nhật ký |
+| `sudo systemctl list-timers bhl-renew.timer` | Kiểm tra lịch gia hạn |
+
+Nếu UFW đang hoạt động, hai lệnh mở cổng là `sudo ufw allow 80/tcp` và `sudo ufw allow 8443/tcp`. Không cần bật mới UFW. Nếu cổng 80 đã được dùng hoặc nhà cung cấp chặn xác minh IP, giữ cách kết nối SSH bên dưới.
+
+Bản web dùng [noVNC 1.7.0](https://github.com/novnc/noVNC/releases/tag/v1.7.0) có kiểm tra SHA256. Python và các thư viện trong `web/requirements.txt` chạy bằng môi trường riêng tại `/opt/bhl-web/venv`. Đã thử với HTTPS dùng chứng chỉ thử cục bộ, TigerVNC và cửa sổ xterm trên Ubuntu 24.04. Chrome máy tính và chế độ mô phỏng cảm ứng 390×844 cùng kết nối và gửi phím thành công. Đã thử sai mật khẩu, chặn truy cập chưa đăng nhập, kiểm tra Origin và đăng xuất. Chưa kiểm thử điện thoại vật lý, cấp chứng chỉ IP công khai hoặc gia hạn thực tế trên VPS.
+
+## Mở từ Windows bằng TigerVNC Viewer (tùy chọn)
 
 1. Cài [TigerVNC Viewer](https://tigervnc.org/). Mở PowerShell và thay `ubuntu@IP_VPS` bằng tài khoản SSH của bạn. Nếu dùng cổng SSH khác, thêm `-p 2222` trước tên tài khoản và thay 2222 bằng cổng thực tế.
 

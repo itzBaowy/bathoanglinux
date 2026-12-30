@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bát Hoang · Game</title>
+<style>
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#101923;color:#fff;font:14px system-ui}
+header{display:flex;align-items:center;gap:8px;padding:5px 10px}
+strong{color:#ffd392;margin-right:auto}button{padding:8px;text-decoration:none;font:inherit;background:#263749;color:white;border:0;border-radius:6px;cursor:pointer}
+iframe{width:100%;border:0;flex:1;min-height:0}
+</style>
+<header>
+<strong>Bát Hoang</strong>
+<button onclick="location.reload()">Nối lại</button>
+<form method="post" action="/logout"><button>Đăng xuất web</button></form>
+</header>
+<iframe title="Màn hình game" src="/vnc.html" allowfullscreen></iframe>
+</html>

@@ -1,0 +1,26 @@
+[Unit]
+Description=Bat Hoang browser viewer
+After=network-online.target bathoang.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/bhl-web
+LoadCredential=privkey.pem:/etc/bathoang/privkey.pem
+LoadCredential=fullchain.pem:/etc/bathoang/fullchain.pem
+LoadCredential=web-key:/etc/bathoang/web-key
+LoadCredential=web-ip:/etc/bathoang/web-ip
+ExecStart=/opt/bhl-web/venv/bin/python -B /opt/bhl-web/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=160M
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

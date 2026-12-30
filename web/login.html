@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bát Hoang · Đăng nhập</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#101923;color:#faf7ed;font:16px system-ui}
+form{width:min(92vw,380px);padding:26px;background:#1c2936;border:1px solid #3b4855;border-radius:18px}
+h1{font:700 28px Georgia,serif;color:#ffd392;margin:0 0 24px}
+input,button{width:100%;padding:14px;border:1px solid #526377;border-radius:9px;margin:10px 0;font:inherit}
+input{background:#101923;color:white}button{background:#ffcf87;color:#1c2831;font-weight:700;cursor:pointer}
+small{display:block;color:#b8c6d3;line-height:1.6}p{color:#ffaaa1}
+</style>
+<form action="/login" method="post">
+<h1>Bát Hoang Lục</h1>
+<label for="key">Mật khẩu web</label>
+<input id="key" type="password" name="key" autocomplete="current-password" required maxlength="128">
+<p hidden role="alert">Sai mật khẩu web. Thử lại nhé.</p>
+<button>Mở màn hình game</button>
+<small>Lấy mật khẩu bằng <code>sudo bhl web</code> trên VPS. Bước sau dùng mật khẩu VNC đã đặt lúc cài.</small>
+</form>
+<script>if(location.search)document.querySelector('p').hidden=false;</script>
+</html>

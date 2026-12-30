@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+base=/etc/bathoang
+live=$base/acme/live/bhl-ip
+cb=(/opt/bhl-web/venv/bin/certbot --non-interactive --config-dir "$base/acme"
+    --work-dir /var/lib/bhl-acme --logs-dir /var/log/bhl-acme)
+case "${1:-}" in
+    issue)
+        "${cb[@]}" certonly --standalone --agree-tos --register-unsafely-without-email \
+            --required-profile shortlived --ip-address "$2" --cert-name bhl-ip --keep-until-expiring
+        ;;
+    renew)
+        "${cb[@]}" renew --quiet --no-random-sleep-on-renew
+        ;;
+    *) exit 2 ;;
+esac
+if ! cmp -s "$live/fullchain.pem" "$base/fullchain.pem" || ! cmp -s "$live/privkey.pem" "$base/privkey.pem"; then
+    install -m 600 "$live/privkey.pem" "$base/privkey.pem"
+    install -m 600 "$live/fullchain.pem" "$base/fullchain.pem"
+    if [[ "$1" == renew ]]; then systemctl try-restart bhl-web.service; fi
+fi

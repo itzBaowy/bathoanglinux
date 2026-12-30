@@ -23,5 +23,26 @@ case "${1:-status}" in
         mv -f "$tmp" /etc/bathoang/vnc
         systemctl try-restart "$unit"
         ;;
-    *) echo "sudo bhl {status|start|stop|restart|eco|normal|passwd|log}" >&2; exit 2 ;;
+    web|web-off|web-on|web-reset)
+        if [[ ! -s /etc/bathoang/web-key ]]; then
+            echo 'Cài bằng sudo bash install-web.sh trước.' >&2
+            exit 1
+        fi
+        case "$1" in
+            web-off) systemctl disable --now bhl-web.service; exit ;;
+            web-on) systemctl enable --now bhl-web.service ;;
+            web-reset)
+                umask 077
+                temp=$(mktemp /etc/bathoang/key.XXXXXXXX)
+                openssl rand -hex 16 > "$temp"
+                mv -f "$temp" /etc/bathoang/web-key
+                systemctl try-restart bhl-web.service
+                ;;
+        esac
+        echo "Mở trên PC hoặc điện thoại: https://$(cat /etc/bathoang/web-ip):8443"
+        echo "Mật khẩu web: $(cat /etc/bathoang/web-key)"
+        echo 'Sau đó nhập mật khẩu VNC đã đặt khi cài game. Không chia sẻ hai mật khẩu này.'
+        systemctl is-active bhl-web.service
+        ;;
+    *) echo "sudo bhl {status|start|stop|restart|eco|normal|passwd|log|web|web-on|web-off|web-reset}" >&2; exit 2 ;;
 esac
