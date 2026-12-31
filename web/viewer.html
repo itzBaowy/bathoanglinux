@@ -8,11 +8,74 @@ body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;back
 header{display:flex;align-items:center;gap:8px;padding:5px 10px}
 strong{color:#ffd392;margin-right:auto}button{padding:8px;text-decoration:none;font:inherit;background:#263749;color:white;border:0;border-radius:6px;cursor:pointer}
 iframe{width:100%;border:0;flex:1;min-height:0}
+#reload{background:#ffd392;color:#192634;font-weight:600}
+button:disabled{opacity:.55;cursor:wait}
+#notice{position:fixed;bottom:14px;align-self:center;max-width:85%;padding:10px 14px;
+background:#101923;color:#fff;border:1px solid #526377;border-radius:8px;pointer-events:none}
+@media(max-width:430px){strong{display:none}header{justify-content:center;gap:5px;padding:4px}
+button{font-size:13px;min-height:40px;padding:6px}}
 </style>
 <header>
 <strong>Bát Hoang</strong>
-<button onclick="location.reload()">Nối lại</button>
+<button id="reload" type="button" title="Tải lại trang game trên VPS">Tải lại game</button>
+<button type="button" onclick="location.reload()" title="Mở lại kết nối màn hình">Nối lại</button>
 <form method="post" action="/logout"><button>Đăng xuất web</button></form>
 </header>
-<iframe title="Màn hình game" src="/vnc.html" allowfullscreen></iframe>
+<iframe title="Màn hình game" allowfullscreen></iframe>
+<div id="notice" role="status" hidden></div>
+<script>
+const screenFrame = document.querySelector('iframe');
+const reloadButton = document.querySelector('#reload');
+const notice = document.querySelector('#notice');
+let hideNotice;
+function showNotice(text) {
+    clearTimeout(hideNotice);
+    notice.textContent = text;
+    notice.hidden = false;
+    hideNotice = setTimeout(() => { notice.hidden = true; }, 4000);
+}
+
+screenFrame.addEventListener('load', () => {
+    // Import inside the frame to use the same noVNC module and authenticated RFB connection.
+    const doc = screenFrame.contentDocument;
+    if (!doc || doc.location.pathname !== '/vnc.html') return;
+    const bridge = doc.createElement('script');
+    bridge.type = 'module';
+    bridge.textContent = `
+        import UI from './app/ui.js';
+        import keys from './core/input/keysym.js';
+        window.bhlGame = {
+            current() { return UI.connected ? UI.rfb : null; },
+            reload(rfb) {
+                if (!UI.connected || UI.rfb !== rfb || rfb.viewOnly) return false;
+                rfb.sendKey(keys.XK_Shift_L, 'ShiftLeft', true);
+                try {
+                    rfb.sendKey(keys.XK_F5, 'F5');
+                } finally {
+                    rfb.sendKey(keys.XK_Shift_L, 'ShiftLeft', false);
+                }
+                return true;
+            }
+        };
+    `;
+    doc.head.append(bridge);
+});
+screenFrame.src = '/vnc.html';
+
+reloadButton.addEventListener('click', () => {
+    const game = screenFrame.contentWindow.bhlGame;
+    const session = game?.current();
+    if (!session) return showNotice('Hãy kết nối màn hình và nhập mật khẩu VNC trước.');
+    if (session.viewOnly) return showNotice('Tắt chế độ View only trong noVNC để điều khiển game.');
+    if (!confirm('Tải lại trang game trên VPS? Nhân vật sẽ mất kết nối và có thể cần đăng nhập lại.')) return;
+    try {
+        if (!game.reload(session)) return showNotice('Kết nối đã thay đổi. Hãy nối lại màn hình.');
+        reloadButton.disabled = true;
+        setTimeout(() => { reloadButton.disabled = false; }, 5000);
+        showNotice('Đã gửi lệnh tải lại game tới Chrome trên VPS.');
+    } catch {
+        showNotice('Không gửi được lệnh. Hãy nối lại màn hình rồi thử lại.');
+    }
+});
+</script>
 </html>

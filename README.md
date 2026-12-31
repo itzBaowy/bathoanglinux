@@ -31,6 +31,12 @@ Nếu đã cài game, **không chạy lại install.sh**. Bản bổ sung này g
 4. Xoay ngang điện thoại để có màn hình rộng hơn. Chạm để bấm, mở thanh bên trái của noVNC và chọn biểu tượng bàn phím để gõ. Trong phần cài đặt noVNC, chọn **View only** nếu chỉ muốn xem. Khi mất mạng, bấm **Nối lại**.
 5. **Đăng xuất web** kết thúc phiên trình duyệt hiện tại. Đóng tab vẫn giữ game và cookie đăng nhập web trong tối đa 12 giờ. Đăng xuất trên thiết bị dùng chung. Hai thiết bị cùng điều khiển một con trỏ.
 
+### Tải lại game sau bảo trì
+
+Khi màn hình VNC đã kết nối, bấm **Tải lại game** rồi xác nhận. Nút gửi [Shift+F5](https://support.google.com/chrome/answer/157179) qua [noVNC](https://novnc.com/noVNC/docs/API.html) để Chrome trên VPS bỏ qua bộ nhớ đệm khi tải lại trang. Cả PC và điện thoại cùng thấy thay đổi. Bạn có thể phải đăng nhập hoặc chọn lại nhân vật. Nút tạm khóa 5 giây sau mỗi lần gửi.
+
+Nếu đang bật **View only**, tắt chế độ này trước. Nếu mất kết nối, dùng **Nối lại** để mở lại màn hình điều khiển. Khi Chrome hoặc trang game chặn phím tắt, có thể chạy `sudo bhl restart` qua SSH để mở lại toàn bộ phiên, kể cả máy chủ VNC.
+
 | Lệnh trên VPS | Tác dụng |
 |---|---|
 | `sudo bhl web` | In địa chỉ, mật khẩu web và trạng thái. Không chia sẻ đầu ra. |
